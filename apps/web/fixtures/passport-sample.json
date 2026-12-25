@@ -1,0 +1,80 @@
+{
+  "status": "success",
+  "_version": "1",
+  "total": 4,
+  "limit": 100,
+  "offset": 0,
+  "events": [
+    {
+      "id": "activity_sample_04",
+      "kind": "x402_payment",
+      "status": "completed",
+      "occurred_at": "2026-11-21T14:17:05Z",
+      "details": {
+        "transaction": {
+          "agent_id": "agent_research",
+          "direction": "debit",
+          "chain_id": 8453,
+          "chain_name": "base",
+          "asset_symbol": "USDC",
+          "amount_raw": "5500",
+          "decimals": 6,
+          "tx_hash": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      }
+    },
+    {
+      "id": "activity_sample_03",
+      "kind": "x402_payment",
+      "status": "failed",
+      "occurred_at": "2026-11-21T10:02:00Z",
+      "details": {
+        "transaction": {
+          "agent_id": "agent_research",
+          "direction": "debit",
+          "chain_id": 8453,
+          "chain_name": "base",
+          "asset_symbol": "USDC",
+          "amount_raw": "900000",
+          "decimals": 6
+        }
+      }
+    },
+    {
+      "id": "activity_sample_02",
+      "kind": "x402_payment",
+      "status": "completed",
+      "occurred_at": "2026-11-21T09:22:00Z",
+      "details": {
+        "transaction": {
+          "agent_id": "agent_market",
+          "direction": "debit",
+          "chain_id": 137,
+          "chain_name": "polygon",
+          "asset_symbol": "USDC",
+          "amount_raw": "120000",
+          "decimals": 6,
+          "tx_hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "activity_sample_01",
+      "kind": "x402_payment",
+      "status": "completed",
+      "occurred_at": "2026-11-20T17:09:32Z",
+      "details": {
+        "transaction": {
+          "agent_id": "agent_research",
+          "direction": "debit",
+          "chain_id": 8453,
+          "chain_name": "base",
+          "asset_symbol": "USDC",
+          "amount_raw": "20000",
+          "decimals": 6,
+          "tx_hash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      }
+    }
+  ]
+}
