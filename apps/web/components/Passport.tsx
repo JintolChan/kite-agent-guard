@@ -9,8 +9,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { type ActivityReport, formatUsdc, parseActivity } from "../../../packages/passport/src";
+import type { ReplayDecision } from "../../../packages/passport/src/replay";
 import sample from "../fixtures/passport-sample.json";
 import type { Translate } from "../model";
+import { PolicyReplay, replayLabel } from "./PolicyReplay";
 
 const pageSize = 10;
 const example =
@@ -133,6 +135,7 @@ function Report({
   const [agent, setAgent] = useState("");
   const [chain, setChain] = useState("");
   const [page, setPage] = useState(0);
+  const [decisions, setDecisions] = useState<ReadonlyMap<string, ReplayDecision>>();
   const agents = [...new Set(report.rows.map((row) => row.agentId))].filter(
     (a): a is string => a !== null,
   );
@@ -165,6 +168,13 @@ function Report({
           {t("duplicate IDs", "个重复 ID")} · {report.skipped}{" "}
           {t("unsupported or invalid events in file", "条不支持或无效的记录")}
         </p>
+        <PolicyReplay
+          t={t}
+          allRows={report.rows}
+          rows={rows}
+          decisions={decisions}
+          onChange={setDecisions}
+        />
       </section>
       <section className="card ledger passport-ledger">
         <div className="filters">
@@ -203,44 +213,60 @@ function Report({
         {!rows.length && (
           <p className="empty">{t("No matching x402 USDC debits", "没有匹配的 x402 USDC 扣款记录")}</p>
         )}
-        {rows.slice(page * pageSize, (page + 1) * pageSize).map((row) => (
-          <details className="passport-line" key={row.id}>
-            <summary>
-              <b className="ellip">{row.agentId || t("Unknown agent", "未知 Agent")}</b>
-              <span className="ellip">{row.chain}</span>
-              <time dateTime={row.occurredAt}>{row.occurredAt.slice(0, 16).replace("T", " ")} UTC</time>
-              <span
-                className={"badge " + (row.counted ? "paid" : row.status === "failed" ? "blocked" : "")}
-              >
-                {row.counted
-                  ? t("Completed", "已完成")
-                  : row.status === "failed"
-                    ? t("Failed", "失败")
-                    : t("Pending", "待处理")}
-              </span>
-              <span className="num">{formatUsdc(row.amount)} USDC</span>
-              <ChevronDown size={15} />
-            </summary>
-            <dl>
-              <div>
-                <dt>{t("Event ID", "记录 ID")}</dt>
-                <dd>{row.id}</dd>
-              </div>
-              <div>
-                <dt>Agent ID</dt>
-                <dd>{row.agentId || "—"}</dd>
-              </div>
-              <div>
-                <dt>{t("Transaction hash", "交易哈希")}</dt>
-                <dd>{row.txHash || "—"}</dd>
-              </div>
-              <div>
-                <dt>{t("Counted spend", "计入支出")}</dt>
-                <dd>{formatUsdc(row.counted ? row.amount : 0n)} USDC</dd>
-              </div>
-            </dl>
-          </details>
-        ))}
+        {rows.slice(page * pageSize, (page + 1) * pageSize).map((row) => {
+          const decision = decisions?.get(row.id);
+          return (
+            <details className="passport-line" key={row.id}>
+              <summary>
+                <b className="ellip">{row.agentId || t("Unknown agent", "未知 Agent")}</b>
+                <span className="ellip">{row.chain}</span>
+                <time dateTime={row.occurredAt}>
+                  {row.occurredAt.slice(0, 16).replace("T", " ")} UTC
+                </time>
+                <span className="passport-status">
+                  <span
+                    className={
+                      "badge " + (row.counted ? "paid" : row.status === "failed" ? "blocked" : "")
+                    }
+                  >
+                    {row.counted
+                      ? t("Completed", "已完成")
+                      : row.status === "failed"
+                        ? t("Failed", "失败")
+                        : t("Pending", "待处理")}
+                  </span>
+                  {decision && replayLabel(decision, t)}
+                </span>
+                <span className="num">{formatUsdc(row.amount)} USDC</span>
+                <ChevronDown size={15} />
+              </summary>
+              <dl>
+                <div>
+                  <dt>{t("Event ID", "记录 ID")}</dt>
+                  <dd>{row.id}</dd>
+                </div>
+                <div>
+                  <dt>Agent ID</dt>
+                  <dd>{row.agentId || "—"}</dd>
+                </div>
+                <div>
+                  <dt>{t("Transaction hash", "交易哈希")}</dt>
+                  <dd>{row.txHash || "—"}</dd>
+                </div>
+                <div>
+                  <dt>{t("Counted spend", "计入支出")}</dt>
+                  <dd>{formatUsdc(row.counted ? row.amount : 0n)} USDC</dd>
+                </div>
+                {decision?.spentBefore != null && (
+                  <div>
+                    <dt>{t("Replayed spend earlier that day", "当日此前已放行")}</dt>
+                    <dd>{formatUsdc(decision.spentBefore)} USDC</dd>
+                  </div>
+                )}
+              </dl>
+            </details>
+          );
+        })}
         {pages > 1 && (
           <div className="pager spread">
             <span>

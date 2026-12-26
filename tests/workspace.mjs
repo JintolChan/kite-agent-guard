@@ -152,8 +152,72 @@ try {
   await fullTotal.waitFor();
   await page.getByRole("main").getByRole("alert").waitFor({ state: "hidden" });
   assert.equal(await page.getByText("private-activity.json").count(), 0);
+
+  const replay = page.getByRole("region", { name: "Policy replay" });
+  const run = () => button(replay, "Run replay").click();
+  const limit = replay.getByLabel("Per-payment limit (USDC)");
+  const budget = replay.getByLabel("Daily budget (USDC)");
+  const metrics = replay.locator(".replay-metrics");
+  const expectMetrics = async (spend, savings, rate) => {
+    await metrics.waitFor();
+    assert.deepEqual(await metrics.locator("strong").allTextContents(), [spend, savings, rate]);
+  };
+  await run();
+  await expectMetrics("0.0255 USDC", "0.12 USDC", "33.33% 1 / 3 blocked");
+  await fullTotal.waitFor();
+  const market = page.locator(".passport-line").filter({ hasText: "agent_market" });
+  await market.getByText("Over payment limit").waitFor();
+  await page.getByText("Not completed", { exact: true }).waitFor();
+  await page.getByTitle("切换至中文").click();
+  await market.getByText("超出单笔限额").waitFor();
+  await page.getByTitle("English").click();
+
+  await limit.fill("0.1000001");
+  await metrics.waitFor({ state: "detached" });
+  assert.equal(await market.getByText("Over payment limit").count(), 0);
+  await run();
+  await replay.getByRole("alert").filter({ hasText: "six decimals" }).waitFor();
+  await limit.fill("0.12");
+  await budget.fill("0.10");
+  await run();
+  await replay.getByRole("alert").filter({ hasText: "cannot exceed" }).waitFor();
+  await budget.fill("0.12");
+  await run();
+  await expectMetrics("0.1455 USDC", "0.00 USDC", "0.00% 0 / 3 blocked");
+  await market.getByText("Would allow").waitFor();
+  await button(replay, "Reset replay").click();
+  await metrics.waitFor({ state: "detached" });
+  assert.equal(await limit.inputValue(), "0.10");
+  assert.equal(await budget.inputValue(), "1.00");
+
+  // A filtered-out debit on another network must still count toward the daily budget.
+  await button(page, "Clear").click();
+  const { events } = JSON.parse(await readFile(fixture, "utf8"));
+  const earlier = events.find((e) => e.id === "activity_sample_02");
+  earlier.details.transaction.agent_id = "agent_research";
+  await importFile(Buffer.from(JSON.stringify({ events })));
+  await fullTotal.waitFor();
+  await page.getByLabel("Filter by network").selectOption("base");
+  await limit.fill("0.12");
+  await budget.fill("0.12");
+  await run();
+  await expectMetrics("0.02 USDC", "0.0055 USDC", "50.00% 1 / 2 blocked");
+  const denied = page.locator(".passport-line").filter({ hasText: "Over daily budget" });
+  await denied.locator("summary").click();
+  await denied.getByText("0.12 USDC", { exact: true }).waitFor();
+  await page.getByLabel("Filter by network").selectOption("");
+  await expectMetrics("0.14 USDC", "0.0055 USDC", "33.33% 1 / 3 blocked");
+
+  // The historical total still includes a completed debit without an agent ID.
+  await button(page, "Clear").click();
+  delete earlier.details.transaction.agent_id;
+  await importFile(Buffer.from(JSON.stringify({ events: [earlier] })));
+  await total.filter({ hasText: /^0\.12\s*USDC$/ }).waitFor();
+  await run();
+  await expectMetrics("0.00 USDC", "0.00 USDC", "— 0 / 0 blocked");
+  await page.getByText("Missing agent ID", { exact: true }).waitFor();
   page.off("request", watchImport);
-  assert.deepEqual(requests, [], "Passport imports must stay local");
+  assert.deepEqual(requests, [], "Passport imports and replays must stay local");
 
   await page.getByRole("link", { name: "Ledger" }).click();
   await page.getByRole("heading", { name: "Ledger" }).waitFor();
@@ -162,7 +226,7 @@ try {
   assert.equal(await total.count(), 0, "Leaving Passport must discard uploaded data");
   assert.deepEqual(errors, []);
   console.log(
-    "Workspace passed: limits, pause/resume, ledger, CSV, Guard, language persistence and Passport imports.",
+    "Workspace passed: limits, pause/resume, ledger, CSV, Guard, languages, Passport imports and policy replay.",
   );
 } finally {
   await browser.close();

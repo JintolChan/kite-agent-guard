@@ -1201,6 +1201,62 @@ aside {
   letter-spacing: -0.8px;
   overflow-wrap: anywhere;
 }
+.policy-replay {
+  margin-top: 19px;
+  padding-top: 19px;
+  border-top: 1px solid var(--stroke);
+}
+.policy-replay form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 14px;
+  margin-top: 16px;
+}
+.policy-replay label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.policy-replay input {
+  font-variant-numeric: tabular-nums;
+}
+.policy-replay .notice {
+  margin-bottom: 0;
+  background: color-mix(in srgb, var(--orange) 9%, transparent);
+}
+.replay-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+.replay-metrics > div {
+  background: var(--field);
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  padding: 15px 17px;
+}
+.replay-metrics span {
+  color: var(--sub);
+  font-size: 13px;
+}
+.replay-metrics strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 23px;
+  font-weight: 580;
+  letter-spacing: -0.6px;
+  overflow-wrap: anywhere;
+}
+.replay-metrics small {
+  white-space: nowrap;
+}
+.passport-status {
+  display: grid;
+  gap: 4px;
+}
 .passport-ledger h2 {
   margin-right: auto;
 }
@@ -1210,10 +1266,9 @@ aside {
 }
 .passport-line summary {
   display: grid;
-  grid-template-columns: minmax(100px, 1.25fr) minmax(65px, 1fr) minmax(145px, 1.1fr) 100px minmax(
-      105px,
-      1fr
-    ) 16px;
+  grid-template-columns:
+    minmax(100px, 1.25fr) minmax(65px, 1fr) minmax(145px, 1.1fr) 118px minmax(105px, 1fr)
+    16px;
   gap: 13px;
   padding: 18px 23px;
   font-size: 13px;
@@ -1253,9 +1308,9 @@ aside {
     padding: 15px;
     gap: 6px;
   }
-  .passport-line .badge {
+  .passport-line .passport-status {
     grid-area: 1/2;
-    justify-self: end;
+    justify-items: end;
   }
   .passport-line time {
     grid-area: 3/1/4/3;
@@ -1274,5 +1329,40 @@ aside {
   .passport-ledger h2 {
     flex-basis: 100%;
     margin-bottom: 5px;
+  }
+}
+@media (max-width: 650px) {
+  .report-overview {
+    padding: 16px;
+  }
+  .policy-replay form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .policy-replay form .row {
+    grid-column: 1 / -1;
+  }
+  .policy-replay .primary {
+    flex: 1;
+  }
+  .replay-metrics {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .replay-metrics > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+  }
+  .replay-metrics strong {
+    font-size: 18px;
+    margin: 0;
+    text-align: right;
+    min-width: 0;
+  }
+  .passport-line dt {
+    max-width: 50%;
   }
 }

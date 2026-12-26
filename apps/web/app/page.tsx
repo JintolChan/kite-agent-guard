@@ -130,8 +130,8 @@ export default function Page() {
       label: "Kite Passport",
       icon: Fingerprint,
       description: t(
-        "Review x402 activity from a local Kite Passport export.",
-        "在本地查看 Kite Passport 导出的 x402 支付记录。",
+        "Review x402 payments and test spending limits on a local Passport export.",
+        "在本地查看 Passport 导出的 x402 支付记录，回放不同限额下的支出。",
       ),
     },
   ] as const;
@@ -248,7 +248,7 @@ export default function Page() {
           )}
           <div className="side-foot">
             <span className="dot" /> {t("Local workspace", "本地工作区")}
-            <small>v0.1</small>
+            <small>v0.2</small>
           </div>
         </div>
       </aside>
